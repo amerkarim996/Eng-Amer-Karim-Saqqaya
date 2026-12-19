@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eng Amer Karim — سقّاية | حنفية في حوش بالليل</title>
+<style>
+:root{--bg:#0b0908;--ink:#f3ead9;--mut:#b3a48c;--acc:#d9a45c;--line:#2a221b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,sans-serif;line-height:1.7}
+header{position:sticky;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:rgba(11,9,8,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.brand{font-weight:700}.brand small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:6px 11px;border-radius:999px;border:1px solid transparent}
+nav a:hover{border-color:var(--acc);color:var(--acc)}
+main{max-width:1080px;margin:0 auto;padding:18px}
+section{margin:26px 0}
+h1{font-size:clamp(26px,5vw,42px);margin:8px 0 6px}
+h2{font-size:20px;margin:0 0 10px;color:var(--acc)}
+p.lead{color:var(--mut);margin:0 0 14px;max-width:62ch}
+.stage{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#120e0b}
+canvas#yard{display:block;width:100%;height:auto;touch-action:none;cursor:ew-resize}
+.hud{position:absolute;inset-inline:0;bottom:0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px}
+.hud span{background:rgba(18,14,11,.86);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut)}
+.hud b{color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;cursor:pointer;border-radius:999px;padding:8px 16px;border:1px solid var(--acc);background:transparent;color:var(--acc)}
+button:hover{background:var(--acc);color:#1a1208}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:280px;overflow:auto}
+.log li{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:14px;color:var(--mut)}
+.log li b{color:var(--ink)}
+.about{color:var(--mut);max-width:66ch}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px;padding:18px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Eng Amer Karim<small>سقّاية — حوش بالليل</small></div>
+  <nav><a href="#yard-sec">الحوش</a><a href="#state-sec">الملخص</a><a href="#log-sec">السجل</a><a href="#about-sec">عن الموقع</a></nav>
+</header>
+<main>
+<section id="yard-sec">
+  <h1>سقّاية</h1>
+  <p class="lead">حوش بيت قديم بالليل، حنفية نحاس على الحيطة وجردل تحتها. اسحب يد الحنفية بالعرض تفتح الميّة، وسيبها تقفل. الجردل بيمتلي — ولما يكمّل، الميّة تفيض. Esc يطفي النور.</p>
+  <div class="stage">
+    <canvas id="yard"></canvas>
+    <div class="hud"><span>في الجردل: <b id="hudLiters" data-v="0">0</b> لتر</span><span>من <b id="hudCap" data-v="0">20</b></span><span>الحنفية: <b id="hudOpen" data-v="0">0%</b></span><span>جردل اتملى: <b id="hudFilled" data-v="0">0</b></span><span>النور: <b id="hudLamp">شغال</b></span></div>
+  </div>
+  <div class="row"><button id="btnEmpty">فضّي الجردل</button><button id="btnLamp">النور</button></div>
+</section>
+<section id="state-sec">
+  <h2>الملخص</h2>
+  <p class="lead">الميّة اللي في الجردل دلوقتي، وعدد الجرادل اللي كملت.</p>
+  <p class="lead">في الجردل <b id="stateLiters">0</b> لتر من <b id="stateCap">20</b> — جرادل كملت <b id="stateFilled">0</b>.</p>
+</section>
+<section id="log-sec"><h2>السجل</h2><ul class="log" id="logList"></ul></section>
+<section id="about-sec"><h2>عن الموقع</h2><p class="about">الميّة بتنزل بمعدل ثابت طول ما الحنفية مفتوحة، والجردل بيسع ٢٠ لتر. لو الحنفية اتقفلت الميّة تقف في نفس اللحظة. كل جردل يكمل بيتسجل في السجل، والعدادات فوق بتتقري من نفس الحالة اللي مرسومة.</p></section>
+</main>
+<footer>Eng Amer Karim — صُنع بالليل</footer>
+<script>
+window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message));});
+(function(){
+var cv=document.getElementById("yard"),S=cv.getContext("2d");
+var W=900,H=560;cv.width=W;cv.height=H;
+
+var TAP={x:W*0.52,y:H*0.28,w:60,h:120};
+var BUCKET={x:W*0.46,y:H*0.62,w:W*0.18,h:H*0.20};
+var CAP=20, litersF=0, liters=0, filled=0, open=0, lampOn=true, log=[], dragging=false, dragStartX=0, startOpen=0, raf=null, lastFrame=0, drips=[];
+var AC=null;
+
+function drawScene(){
+  /* courtyard wall */
+  var wg=S.createLinearGradient(0,0,0,H);
+  wg.addColorStop(0,"#241d16");wg.addColorStop(0.6,"#181210");wg.addColorStop(1,"#0d0907");
+  S.fillStyle=wg;S.fillRect(0,0,W,H);
+  /* plaster patches */
+  S.fillStyle="rgba(255,235,200,.03)";
+  for(var p=0;p<9;p++){S.fillRect((p*173)%W,(p*97)%(H*0.7),90,60);}
+  /* ground */
+  var fg=S.createLinearGradient(0,H*0.80,0,H);
+  fg.addColorStop(0,"#2a2018");fg.addColorStop(1,"#0a0705");
+  S.fillStyle=fg;S.fillRect(0,H*0.80,W,H*0.20);
+  /* damp patch under the tap */
+  S.fillStyle="rgba(30,60,70,.18)";
+  S.beginPath();S.ellipse(BUCKET.x+BUCKET.w/2,H*0.84,BUCKET.w*0.9,H*0.04,0,0,6.284);S.fill();
+  /* lamp on the wall */
+  var lx=W*0.14,ly=H*0.16;
+  S.strokeStyle="#2c211a";S.lineWidth=3;S.beginPath();S.moveTo(lx-40,ly-16);S.lineTo(lx,ly-16);S.stroke();
+  var shg=S.createLinearGradient(lx-26,0,lx+26,0);
+  shg.addColorStop(0,"#241a12");shg.addColorStop(0.45,"#5c4430");shg.addColorStop(1,"#241a12");
+  S.fillStyle=shg;S.beginPath();S.moveTo(lx-26,ly+18);S.lineTo(lx+26,ly+18);S.lineTo(lx+12,ly-18);S.lineTo(lx-12,ly-18);S.closePath();S.fill();
+  if(lampOn){
+    var lg=S.createRadialGradient(lx,ly+22,6,lx,ly+22,W*0.40);
+    lg.addColorStop(0,"rgba(255,206,140,.30)");lg.addColorStop(0.5,"rgba(255,190,110,.10)");lg.addColorStop(1,"rgba(255,190,110,0)");
+    S.fillStyle=lg;S.beginPath();S.arc(lx,ly+22,W*0.40,0,6.284);S.fill();
+    S.fillStyle="#ffe7b8";S.beginPath();S.ellipse(lx,ly+18,12,5,0,0,6.284);S.fill();
+  }
+  /* wall pipe */
+  S.strokeStyle="#6b7480";S.lineWidth=12;S.lineCap="round";
+  S.beginPath();S.moveTo(TAP.x+TAP.w/2,H*0.06);S.lineTo(TAP.x+TAP.w/2,TAP.y-18);S.stroke();
+  S.strokeStyle="rgba(200,215,225,.25)";S.lineWidth=3;
+  S.beginPath();S.moveTo(TAP.x+TAP.w/2-3,H*0.06);S.lineTo(TAP.x+TAP.w/2-3,TAP.y-18);S.stroke();
+  /* brass tap body */
+  var bg=S.createLinearGradient(TAP.x,0,TAP.x+TAP.w,0);
+  bg.addColorStop(0,"#7a5c22");bg.addColorStop(0.45,"#d8b465");bg.addColorStop(1,"#6b4f1c");
+  S.fillStyle=bg;
+  S.beginPath();S.roundRect(TAP.x,TAP.y,TAP.w,TAP.h,10);S.fill();
+  S.strokeStyle="rgba(30,20,8,.6)";S.lineWidth=2;S.stroke();
+  /* spout */
+  S.fillStyle="#c8a558";
+  S.beginPath();S.moveTo(TAP.x+TAP.w*0.42,TAP.y+TAP.h-6);
+  S.lineTo(TAP.x+TAP.w*0.58,TAP.y+TAP.h-6);
+  S.lineTo(TAP.x+TAP.w*0.52,TAP.y+TAP.h+34);
+  S.lineTo(TAP.x+TAP.w*0.40,TAP.y+TAP.h+34);
+  S.closePath();S.fill();
+  /* handle: rotates with open */
+  S.save();
+  S.translate(TAP.x+TAP.w/2,TAP.y+18);
+  S.rotate(open*0.9);
+  S.fillStyle="#e0c073";S.fillRect(-34,-6,68,12);
+  S.fillStyle="#8a6a2a";S.beginPath();S.arc(0,0,9,0,6.284);S.fill();
+  S.restore();
+  /* water stream */
+  if(open>0.08){
+    var sx=TAP.x+TAP.w*0.46, sy=TAP.y+TAP.h+34;
+    var tx=BUCKET.x+BUCKET.w/2, ty=BUCKET.y+6;
+    S.strokeStyle="rgba(150,210,235,"+(0.35+open*0.55)+")";
+    S.lineWidth=3+open*5;S.lineCap="round";
+    S.beginPath();S.moveTo(sx,sy);
+    S.quadraticCurveTo((sx+tx)/2,sy+40,tx,ty);S.stroke();
+    S.strokeStyle="rgba(225,245,255,.55)";S.lineWidth=1.4;
+    S.beginPath();S.moveTo(sx,sy);
+    S.quadraticCurveTo((sx+tx)/2,sy+40,tx,ty);S.stroke();
+  }
+  /* bucket */
+  var bx=BUCKET.x,by=BUCKET.y,bw=BUCKET.w,bh=BUCKET.h;
+  S.fillStyle="rgba(0,0,0,.4)";S.beginPath();S.ellipse(bx+bw/2,by+bh+6,bw*0.55,10,0,0,6.284);S.fill();
+  /* handle arc */
+  S.strokeStyle="#8d96a8";S.lineWidth=3;
+  S.beginPath();S.arc(bx+bw/2,by-6,bw*0.52,Math.PI,0);S.stroke();
+  /* body */
+  var bkg=S.createLinearGradient(bx,0,bx+bw,0);
+  bkg.addColorStop(0,"#3a4a52");bkg.addColorStop(0.4,"#6d8791");bkg.addColorStop(1,"#2f3c44");
+  S.fillStyle=bkg;
+  S.beginPath();
+  S.moveTo(bx,by);S.lineTo(bx+bw,by);S.lineTo(bx+bw*0.88,by+bh);S.lineTo(bx+bw*0.12,by+bh);
+  S.closePath();S.fill();
+  S.strokeStyle="rgba(15,20,24,.7)";S.lineWidth=2;S.stroke();
+  /* water inside */
+  var frac=Math.min(1,liters/CAP);
+  if(frac>0){
+    var wtop=by+bh*0.94-Math.pow(frac,0.7)*bh*0.80;
+    S.save();
+    S.beginPath();
+    S.moveTo(bx+3,by+3);S.lineTo(bx+bw-3,by+3);S.lineTo(bx+bw*0.88,by+bh);S.lineTo(bx+bw*0.12,by+bh);
+    S.closePath();S.clip();
+    var wtr=S.createLinearGradient(0,wtop,0,by+bh);
+    wtr.addColorStop(0,"rgba(130,200,225,.92)");wtr.addColorStop(1,"rgba(40,105,145,.95)");
+    S.fillStyle=wtr;
+    S.beginPath();S.ellipse(bx+bw/2,wtop,bw*0.42,6,0,0,6.284);S.fill();
+    S.fillRect(bx,wtop,bw,by+bh-wtop);
+    S.strokeStyle="rgba(225,245,255,.5)";S.lineWidth=1.4;
+    S.beginPath();S.ellipse(bx+bw/2,wtop,bw*0.40,5,0,0,6.284);S.stroke();
+    S.restore();
+  }
+  /* overflow drips */
+  for(var d=0;d<drips.length;d++){
+    S.fillStyle="rgba(140,205,230,.8)";
+    S.beginPath();S.arc(drips[d].x,drips[d].y,2.8,0,6.284);S.fill();
+  }
+}
+
+function render(){
+  try{ drawScene(); }catch(e){ window.__errs.push("draw:"+e.message); }
+  var hl=document.getElementById("hudLiters");
+  hl.textContent=liters;hl.setAttribute("data-v",String(liters));
+  var hc=document.getElementById("hudCap");
+  hc.textContent=CAP;hc.setAttribute("data-v",String(CAP));
+  var ho=document.getElementById("hudOpen");
+  ho.textContent=Math.round(open*100)+"%";ho.setAttribute("data-v",String(Math.round(open*100)));
+  var hf=document.getElementById("hudFilled");
+  hf.textContent=filled;hf.setAttribute("data-v",String(filled));
+  document.getElementById("hudLamp").textContent=lampOn?"شغال":"مطفي";
+  document.getElementById("stateLiters").textContent=liters;
+  document.getElementById("stateCap").textContent=CAP;
+  document.getElementById("stateFilled").textContent=filled;
+  var lg=document.getElementById("logList");
+  lg.innerHTML="";
+  for(var j=log.length-1;j>=0;j--){
+    var li=document.createElement("li");
+    var a=document.createElement("b");a.textContent="جردل "+(j+1);
+    var b=document.createElement("span");b.textContent=log[j]+" لتر";
+    li.appendChild(a);li.appendChild(b);lg.appendChild(li);
+  }
+}
+
+function drop(){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type="sine";o.frequency.setValueAtTime(620+Math.random()*180,t);
+    g.gain.setValueAtTime(0.04,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.12);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+0.13);
+  }catch(e){ window.__errs.push("audio:"+e.message); }
+}
+
+function loop(ts){
+  if(open<0.08){ raf=null; lastFrame=0; return; }
+  if(!lastFrame) lastFrame=ts;
+  var dt=Math.min(120,ts-lastFrame); lastFrame=ts;
+  var add=dt*0.0009*open*CAP*0.5;         /* liters per ms */
+  var room=CAP-litersF;
+  var real=Math.min(add,Math.max(0,room));
+  litersF=Math.min(CAP,litersF+real);
+  var prev=liters;
+  liters=Math.round(litersF*10)/10;
+  if(litersF>=CAP&&prev<CAP){
+    filled++; log.push(CAP); litersF=0; liters=0;
+  }
+  if(litersF>=CAP-0.001||(liters>=CAP)){
+    drips.push({x:BUCKET.x+BUCKET.w*0.85,y:BUCKET.y+BUCKET.h});
+    if(drips.length>12) drips.shift();
+  }
+  if(Math.random()<0.05) drop();
+  render();
+  raf=requestAnimationFrame(loop);
+}
+
+function toCanvasX(e){
+  var r=cv.getBoundingClientRect();
+  return (e.clientX-r.left)*(W/r.width);
+}
+cv.addEventListener("pointerdown",function(e){
+  var p=toCanvasX(e);
+  if(Math.abs(p-(TAP.x+TAP.w/2))<90){
+    dragging=true;dragStartX=p;startOpen=open;
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  }
+});
+cv.addEventListener("pointermove",function(e){
+  if(!dragging) return;
+  var p=toCanvasX(e);
+  open=Math.max(0,Math.min(1,startOpen+(p-dragStartX)/160));
+  if(open>0.08&&!raf){ lastFrame=0; raf=requestAnimationFrame(loop); }
+  render();
+});
+cv.addEventListener("pointerup",function(){
+  if(!dragging) return;
+  dragging=false;
+  if(open<0.08&&!raf){ lastFrame=0; raf=requestAnimationFrame(loop); }
+  render();
+});
+cv.addEventListener("pointercancel",function(){dragging=false;render();});
+window.addEventListener("keydown",function(e){ if(e.key==="Escape"){ lampOn=!lampOn; render(); } });
+document.getElementById("btnEmpty").addEventListener("click",function(){ litersF=0; liters=0; drips=[]; render(); });
+document.getElementById("btnLamp").addEventListener("click",function(){lampOn=!lampOn;render();});
+
+window.__saqqaya={state:function(){
+  return {liters:liters,
+    hudLiters:+document.getElementById("hudLiters").getAttribute("data-v"),
+    cap:CAP,hudCap:+document.getElementById("hudCap").getAttribute("data-v"),
+    open:Math.round(open*100),hudOpen:+document.getElementById("hudOpen").getAttribute("data-v"),
+    filled:filled,hudFilled:+document.getElementById("hudFilled").getAttribute("data-v"),
+    logRows:document.querySelectorAll("#logList li").length,
+    stateFilled:+document.getElementById("stateFilled").textContent,
+    lampOn:lampOn};
+}};
+render();
+})();
+</script>
+</body>
+</html>
