@@ -95,34 +95,36 @@ function drawScene(){
     S.fillStyle=lg;S.beginPath();S.arc(lx,ly+22,W*0.40,0,6.284);S.fill();
     S.fillStyle="#ffe7b8";S.beginPath();S.ellipse(lx,ly+18,12,5,0,0,6.284);S.fill();
   }
-  /* wall pipe */
-  S.strokeStyle="#6b7480";S.lineWidth=12;S.lineCap="round";
-  S.beginPath();S.moveTo(TAP.x+TAP.w/2,H*0.06);S.lineTo(TAP.x+TAP.w/2,TAP.y-18);S.stroke();
-  S.strokeStyle="rgba(200,215,225,.25)";S.lineWidth=3;
-  S.beginPath();S.moveTo(TAP.x+TAP.w/2-3,H*0.06);S.lineTo(TAP.x+TAP.w/2-3,TAP.y-18);S.stroke();
-  /* brass tap body */
-  var bg=S.createLinearGradient(TAP.x,0,TAP.x+TAP.w,0);
-  bg.addColorStop(0,"#7a5c22");bg.addColorStop(0.45,"#d8b465");bg.addColorStop(1,"#6b4f1c");
+  /* pipe from the wall */
+  S.strokeStyle="#6b7480";S.lineWidth=14;S.lineCap="butt";
+  S.beginPath();S.moveTo(TAP.x-110,TAP.y+46);S.lineTo(TAP.x+10,TAP.y+46);S.stroke();
+  S.strokeStyle="rgba(200,215,225,.22)";S.lineWidth=4;
+  S.beginPath();S.moveTo(TAP.x-110,TAP.y+41);S.lineTo(TAP.x+10,TAP.y+41);S.stroke();
+  /* wall flange */
+  S.fillStyle="#7d8794";S.fillRect(TAP.x-118,TAP.y+26,14,42);
+  /* brass tap body (horizontal) */
+  var bg=S.createLinearGradient(0,TAP.y+22,0,TAP.y+72);
+  bg.addColorStop(0,"#e2c479");bg.addColorStop(0.5,"#c9a558");bg.addColorStop(1,"#7a5c22");
   S.fillStyle=bg;
-  S.beginPath();S.roundRect(TAP.x,TAP.y,TAP.w,TAP.h,10);S.fill();
+  S.beginPath();S.roundRect(TAP.x-6,TAP.y+22,TAP.w+18,50,10);S.fill();
   S.strokeStyle="rgba(30,20,8,.6)";S.lineWidth=2;S.stroke();
-  /* spout */
-  S.fillStyle="#c8a558";
-  S.beginPath();S.moveTo(TAP.x+TAP.w*0.42,TAP.y+TAP.h-6);
-  S.lineTo(TAP.x+TAP.w*0.58,TAP.y+TAP.h-6);
-  S.lineTo(TAP.x+TAP.w*0.52,TAP.y+TAP.h+34);
-  S.lineTo(TAP.x+TAP.w*0.40,TAP.y+TAP.h+34);
-  S.closePath();S.fill();
-  /* handle: rotates with open */
+  /* spout: elbow down over the bucket */
+  S.fillStyle="#c9a558";
+  S.beginPath();S.roundRect(TAP.x+TAP.w*0.55,TAP.y+58,20,26,6);S.fill();
+  S.beginPath();S.roundRect(TAP.x+TAP.w*0.55-4,TAP.y+78,28,18,6);S.fill();
+  S.strokeStyle="rgba(30,20,8,.55)";S.lineWidth=1.6;S.strokeRect(TAP.x+TAP.w*0.55-4,TAP.y+78,28,18);
+  /* cross handle on top */
   S.save();
-  S.translate(TAP.x+TAP.w/2,TAP.y+18);
-  S.rotate(open*0.9);
-  S.fillStyle="#e0c073";S.fillRect(-34,-6,68,12);
-  S.fillStyle="#8a6a2a";S.beginPath();S.arc(0,0,9,0,6.284);S.fill();
+  S.translate(TAP.x+TAP.w*0.22,TAP.y+22);
+  S.rotate(open*1.1);
+  S.fillStyle="#e0c073";S.fillRect(-30,-5,60,10);S.fillRect(-5,-26,10,52);
+  S.fillStyle="#8a6a2a";S.beginPath();S.arc(0,0,8,0,6.284);S.fill();
   S.restore();
+  /* handle stem */
+  S.fillStyle="#b08f45";S.fillRect(TAP.x+TAP.w*0.22-4,TAP.y+8,8,16);
   /* water stream */
   if(open>0.08){
-    var sx=TAP.x+TAP.w*0.46, sy=TAP.y+TAP.h+34;
+    var sx=TAP.x+TAP.w*0.55+10, sy=TAP.y+96;
     var tx=BUCKET.x+BUCKET.w/2, ty=BUCKET.y+6;
     S.strokeStyle="rgba(150,210,235,"+(0.35+open*0.55)+")";
     S.lineWidth=3+open*5;S.lineCap="round";
