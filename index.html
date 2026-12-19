@@ -209,7 +209,7 @@ function loop(ts){
   if(open<0.08){ raf=null; lastFrame=0; return; }
   if(!lastFrame) lastFrame=ts;
   var dt=Math.min(120,ts-lastFrame); lastFrame=ts;
-  var add=dt*0.0009*open*CAP*0.5;         /* liters per ms */
+  var add=dt*open*0.00075;               /* liters per ms, ~0.75 L/s at full */
   var room=CAP-litersF;
   var real=Math.min(add,Math.max(0,room));
   litersF=Math.min(CAP,litersF+real);
